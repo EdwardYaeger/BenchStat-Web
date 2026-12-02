@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BenchStat — algorithm benchmark statistics</title>
+  <meta name="description" content="BenchStat: compare algorithm run times with Welch's t-tests, speedup intervals, Welch's ANOVA and log-log growth analysis, in your browser.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235D4E8C'/%3E%3Cpath d='M8 23V14M14 23V9M20 23v-6M26 23V12' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" title="BenchStat">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#5D4E8C"/><path d="M8 23V14M14 23V9M20 23v-6M26 23V12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+      <span>BenchStat</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" data-tab="data" role="tab">Data</button>
+      <span class="tab-sep"></span>
+      <button class="tab" data-tab="descriptives" role="tab">Descriptives</button>
+      <button class="tab" data-tab="compare" role="tab">Compare</button>
+      <button class="tab" data-tab="growth" role="tab">Growth</button>
+      <span class="tab-sep"></span>
+      <button class="tab" data-tab="benchmark" role="tab">Benchmark</button>
+    </nav>
+    <div class="tools">
+      <div class="menu-wrap">
+        <button class="tool" id="projectBtn" aria-haspopup="true">Project <span class="caret">▾</span></button>
+        <div class="menu" id="projectMenu" hidden>
+          <button data-act="openProject">Open project (.bstat)…</button>
+          <button data-act="saveProject">Save project <kbd>Ctrl+S</kbd></button>
+          <div class="menu-sep"></div>
+          <div class="menu-label">Load sample</div>
+          <button data-act="sample:sorting">Sorting algorithms (simulated)</button>
+          <button data-act="sample:searching">Searching algorithms (simulated)</button>
+          <button data-act="sample:versions">Two versions of one program</button>
+          <div class="menu-sep"></div>
+          <button data-act="reset">Reset to sample data</button>
+        </div>
+      </div>
+      <button class="tool" id="exportBtn">Export</button>
+      <button class="tool icon" id="settingsBtn" title="Settings and about" aria-label="Settings">⚙</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Tab 1: Data -->
+    <section class="view" id="view-data">
+      <div class="toolbar">
+        <button class="btn" data-act="openCSV">Open CSV</button>
+        <button class="btn" data-act="saveCSV">Save CSV</button>
+        <div class="menu-wrap">
+          <button class="btn" id="sampleBtn">Load sample <span class="caret">▾</span></button>
+          <div class="menu" id="sampleMenu" hidden>
+            <button data-act="sample:sorting">Sorting algorithms (simulated)</button>
+            <button data-act="sample:searching">Searching algorithms (simulated)</button>
+            <button data-act="sample:versions">Two versions of one program</button>
+          </div>
+        </div>
+        <button class="btn" data-act="goBenchmark">Run benchmark</button>
+        <span class="toolbar-sep"></span>
+        <button class="btn ghost" data-act="addRow">+ Row</button>
+        <button class="btn ghost" data-act="addColumn">+ Column</button>
+        <button class="btn ghost" data-act="deleteRows" id="deleteRowsBtn" disabled>Delete selected rows</button>
+        <span class="toolbar-hint">Type in a cell, or paste from Excel or Google Sheets with Ctrl+V.</span>
+      </div>
+      <div class="data-layout">
+        <div class="grid-wrap">
+          <div class="grid-head" id="gridHead"></div>
+          <div class="grid-body" id="gridBody"><div class="grid-spacer" id="gridSpacer"></div><div class="grid-rows" id="gridRows"></div></div>
+        </div>
+        <aside class="check-panel">
+          <h3>Data check</h3>
+          <div id="dataSummary" class="data-summary"></div>
+          <div id="issueList" class="issue-list"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Tabs 2–4: analyses (options pane + live results) -->
+    <section class="view analysis" id="view-descriptives">
+      <aside class="options" id="opts-descriptives"></aside>
+      <div class="results" id="res-descriptives"></div>
+    </section>
+    <section class="view analysis" id="view-compare">
+      <aside class="options" id="opts-compare"></aside>
+      <div class="results" id="res-compare"></div>
+    </section>
+    <section class="view analysis" id="view-growth">
+      <aside class="options" id="opts-growth"></aside>
+      <div class="results" id="res-growth"></div>
+    </section>
+
+    <!-- Tab 5: Benchmark -->
+    <section class="view analysis" id="view-benchmark">
+      <aside class="options" id="opts-benchmark"></aside>
+      <div class="results" id="res-benchmark"></div>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <span id="statusData"></span>
+    <span id="statusIssues"></span>
+    <span class="grow"></span>
+    <span id="statusSettings"></span>
+  </footer>
+
+  <!-- Export dialog -->
+  <div class="modal-back" id="exportModal" hidden>
+    <div class="modal" role="dialog" aria-labelledby="exportTitle">
+      <h2 id="exportTitle">Export</h2>
+      <label class="field"><span>Report title</span><input type="text" id="exTitle" value="BenchStat Report"></label>
+      <div class="field"><span>Analyses to include</span>
+        <label class="check"><input type="checkbox" id="exDescriptives" checked> Descriptives</label>
+        <label class="check"><input type="checkbox" id="exCompare" checked> Compare</label>
+        <label class="check"><input type="checkbox" id="exGrowth" checked> Growth</label>
+        <label class="check"><input type="checkbox" id="exBenchmark"> Benchmark summary and environment</label>
+      </div>
+      <div class="field"><span>Format</span>
+        <label class="check"><input type="radio" name="exFormat" value="print" checked> Print / PDF report (choose “Save as PDF” in the print window)</label>
+        <label class="check"><input type="radio" name="exFormat" value="html"> HTML report (one file, charts included)</label>
+        <label class="check"><input type="radio" name="exFormat" value="png"> PNG charts</label>
+      </div>
+      <div class="field"><span>Content</span>
+        <label class="check"><input type="checkbox" id="exCharts" checked> Charts</label>
+        <label class="check"><input type="checkbox" id="exText" checked> Interpretation text</label>
+      </div>
+      <p class="hint" id="exportHint">Each analysis is exported with the options currently set in its tab.</p>
+      <div class="modal-actions">
+        <button class="btn ghost" data-close>Cancel</button>
+        <button class="btn primary" id="doExport">Export</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings dialog -->
+  <div class="modal-back" id="settingsModal" hidden>
+    <div class="modal" role="dialog" aria-labelledby="settingsTitle">
+      <h2 id="settingsTitle">Settings</h2>
+      <label class="field"><span>Significance level α</span>
+        <select id="setAlpha"><option value="0.01">0.01</option><option value="0.05">0.05</option><option value="0.10">0.10</option></select></label>
+      <label class="field"><span>Confidence level</span>
+        <select id="setConf"><option value="0.90">90%</option><option value="0.95">95%</option><option value="0.99">99%</option></select></label>
+      <label class="field"><span>Decimal places</span>
+        <select id="setDec"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <p class="hint">Changes apply at once to every tab and to exported reports.</p>
+      <div class="about">
+        <h3>About BenchStat</h3>
+        <p>BenchStat compares algorithm run times. It uses Welch's and paired t-tests, the speedup with its confidence
+          interval (worked out on log run times), Welch's one-way ANOVA with the Games-Howell post-hoc test, and log-log
+          regression for growth. It runs entirely in your browser; no data leaves this computer.</p>
+        <p class="small">Version <span id="aboutVersion"></span> · Statistics checked against SciPy and statsmodels
+          (<a href="tests/run_tests.html" target="_blank" rel="noopener">run the checks</a>) · Libraries: jStat, Plotly.js.
+          Introduction to Statistical Methods, BSIT 3 - DSBA, Southville International School and Colleges.</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn ghost" id="restoreDefaults">Restore defaults</button>
+        <button class="btn primary" data-close>Done</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="fileCSV" accept=".csv,.txt,.tsv,text/csv" hidden>
+  <input type="file" id="fileProject" accept=".bstat,.json,application/json" hidden>
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="libs/jstat.min.js"></script>
+  <script src="libs/plotly.min.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/analyses.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/worker.js"></script>
+  <script src="js/runner.js"></script>
+  <script src="js/report.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>

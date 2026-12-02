@@ -1,0 +1,490 @@
+{
+ "anova": [
+  {
+   "type": "table",
+   "title": "Group Descriptives — n = 4,000",
+   "headers": [
+    "Algorithm",
+    "N",
+    "Mean (ms)",
+    "SD",
+    "95% CI of the mean"
+   ],
+   "rows": [
+    [
+     "Bubble sort",
+     "30",
+     "41.317",
+     "3.611",
+     "[39.968, 42.665]"
+    ],
+    [
+     "Insertion sort",
+     "30",
+     "8.500",
+     "1.256",
+     "[8.031, 8.969]"
+    ],
+    [
+     "Merge sort",
+     "30",
+     "1.107",
+     "0.080",
+     "[1.078, 1.137]"
+    ],
+    [
+     "Quick sort",
+     "30",
+     "1.003",
+     "0.152",
+     "[0.947, 1.060]"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "type": "table",
+   "title": "Welch's One-Way ANOVA — n = 4,000",
+   "headers": [
+    "Source",
+    "F",
+    "df1",
+    "df2",
+    "p"
+   ],
+   "rows": [
+    [
+     "Algorithm",
+     "1,552.57",
+     "3",
+     "54.60",
+     "< .001"
+    ]
+   ],
+   "note": "Welch's ANOVA does not assume equal variances. df2 can be fractional."
+  },
+  {
+   "type": "table",
+   "title": "Games-Howell Post-Hoc Test",
+   "headers": [
+    "Comparison",
+    "Mean difference",
+    "SE",
+    "q",
+    "df",
+    "p",
+    "95% CI of the difference"
+   ],
+   "rows": [
+    [
+     "Bubble sort − Insertion sort",
+     "32.817",
+     "0.494",
+     "66.48",
+     "35.91",
+     "< .001",
+     "[30.936, 34.697]"
+    ],
+    [
+     "Bubble sort − Merge sort",
+     "40.209",
+     "0.466",
+     "86.22",
+     "29.03",
+     "< .001",
+     "[38.413, 42.006]"
+    ],
+    [
+     "Bubble sort − Quick sort",
+     "40.313",
+     "0.467",
+     "86.39",
+     "29.10",
+     "< .001",
+     "[38.516, 42.111]"
+    ],
+    [
+     "Insertion sort − Merge sort",
+     "7.393",
+     "0.162",
+     "45.51",
+     "29.23",
+     "< .001",
+     "[6.767, 8.018]"
+    ],
+    [
+     "Insertion sort − Quick sort",
+     "7.497",
+     "0.163",
+     "45.91",
+     "29.85",
+     "< .001",
+     "[6.869, 8.125]"
+    ],
+    [
+     "Merge sort − Quick sort",
+     "0.104",
+     "0.022",
+     "4.70",
+     "43.92",
+     ".009",
+     "[0.021, 0.188]"
+    ]
+   ],
+   "note": "Games-Howell compares every pair without assuming equal variances; p-values are already adjusted for the number of pairs."
+  },
+  {
+   "type": "message",
+   "kind": "interp",
+   "title": "Interpretation",
+   "text": "Mean run times differed significantly across the 4 algorithms at n = 4,000 (Welch's F(3, 54.60) = 1,552.57, p < .001). Games-Howell found significant differences in 6 of 6 pairs. Quick sort was fastest (1.003 ms) and Bubble sort was slowest (41.317 ms)."
+  }
+ ],
+ "mq": [
+  {
+   "type": "table",
+   "title": "Group Descriptives — n = 4,000",
+   "headers": [
+    "Algorithm",
+    "N",
+    "Mean (ms)",
+    "SD",
+    "95% CI of the mean"
+   ],
+   "rows": [
+    [
+     "Merge sort",
+     "30",
+     "1.107",
+     "0.080",
+     "[1.078, 1.137]"
+    ],
+    [
+     "Quick sort",
+     "30",
+     "1.003",
+     "0.152",
+     "[0.947, 1.060]"
+    ]
+   ],
+   "note": ""
+  },
+  {
+   "type": "table",
+   "title": "Paired-Samples t-Test — n = 4,000",
+   "headers": [
+    "Comparison",
+    "t",
+    "df",
+    "p",
+    "Mean difference",
+    "95% CI of the difference",
+    "Speedup A ÷ B [95% CI]"
+   ],
+   "rows": [
+    [
+     "Merge sort − Quick sort",
+     "4.86",
+     "29",
+     "< .001",
+     "0.104",
+     "[0.060, 0.148]",
+     "1.11× [1.07, 1.16]"
+    ]
+   ],
+   "note": "Runs are paired by input size and trial (30 pairs). Speedup = geometric mean of A ÷ geometric mean of B, with its interval worked out on log run times; above 1 means B is faster."
+  },
+  {
+   "type": "message",
+   "kind": "interp",
+   "title": "Interpretation",
+   "text": "Quick sort was significantly faster than Merge sort at n = 4,000 (t(29) = 4.86, p < .001), about 1.11× faster (95% CI 1.07× to 1.16×)."
+  }
+ ],
+ "growth": [
+  {
+   "type": "message",
+   "kind": "warn",
+   "title": "Few input sizes",
+   "text": "Only 4 input sizes are available, so the growth exponent k is a rough estimate. Five or more sizes give a more reliable k."
+  },
+  {
+   "type": "table",
+   "title": "Log-Log Regression — every timed run",
+   "headers": [
+    "Algorithm",
+    "Runs",
+    "Input sizes",
+    "Growth exponent k",
+    "95% CI of k",
+    "R²",
+    "df"
+   ],
+   "rows": [
+    [
+     "Bubble sort",
+     "120",
+     "4",
+     "1.970",
+     "[1.944, 1.995]",
+     "0.995",
+     "118"
+    ],
+    [
+     "Insertion sort",
+     "120",
+     "4",
+     "1.982",
+     "[1.950, 2.014]",
+     "0.992",
+     "118"
+    ],
+    [
+     "Merge sort",
+     "120",
+     "4",
+     "1.301",
+     "[1.260, 1.342]",
+     "0.971",
+     "118"
+    ],
+    [
+     "Quick sort",
+     "120",
+     "4",
+     "1.103",
+     "[1.076, 1.131]",
+     "0.982",
+     "118"
+    ]
+   ],
+   "note": "ln T = ln a + k ln n, fitted to every timed run (df = runs − 2). k ≈ 1 means time grows in proportion to n; k ≈ 2 means quadrupling when n doubles. k is measured on one machine over this range of sizes; it estimates, but does not prove, an algorithm's complexity."
+  },
+  {
+   "type": "message",
+   "kind": "interp",
+   "title": "Interpretation",
+   "text": "Bubble sort's run time grew about as n^1.97 (95% CI 1.94 to 2.00), so doubling the input multiplied its time by about 3.9. Insertion sort's run time grew about as n^1.98 (95% CI 1.95 to 2.01), so doubling the input multiplied its time by about 3.9. Merge sort's run time grew about as n^1.30 (95% CI 1.26 to 1.34), so doubling the input multiplied its time by about 2.5. Quick sort's run time grew about as n^1.10 (95% CI 1.08 to 1.13), so doubling the input multiplied its time by about 2.1."
+  }
+ ],
+ "summary": [
+  {
+   "type": "table",
+   "title": "Benchmark Summary",
+   "headers": [
+    "Algorithm",
+    "Input size",
+    "Runs",
+    "Mean (ms)",
+    "SD",
+    "95% CI of the mean"
+   ],
+   "rows": [
+    [
+     "Bubble sort",
+     "500",
+     "30",
+     "0.685",
+     "0.064",
+     "[0.661, 0.709]"
+    ],
+    [
+     "Bubble sort",
+     "1,000",
+     "30",
+     "2.483",
+     "0.248",
+     "[2.390, 2.576]"
+    ],
+    [
+     "Bubble sort",
+     "2,000",
+     "30",
+     "9.620",
+     "1.255",
+     "[9.152, 10.088]"
+    ],
+    [
+     "Bubble sort",
+     "4,000",
+     "30",
+     "41.317",
+     "3.611",
+     "[39.968, 42.665]"
+    ],
+    [
+     "Insertion sort",
+     "500",
+     "30",
+     "0.139",
+     "0.024",
+     "[0.130, 0.147]"
+    ],
+    [
+     "Insertion sort",
+     "1,000",
+     "30",
+     "0.536",
+     "0.071",
+     "[0.509, 0.562]"
+    ],
+    [
+     "Insertion sort",
+     "2,000",
+     "30",
+     "2.137",
+     "0.335",
+     "[2.012, 2.262]"
+    ],
+    [
+     "Insertion sort",
+     "4,000",
+     "30",
+     "8.500",
+     "1.256",
+     "[8.031, 8.969]"
+    ],
+    [
+     "Merge sort",
+     "500",
+     "30",
+     "0.075",
+     "0.012",
+     "[0.071, 0.080]"
+    ],
+    [
+     "Merge sort",
+     "1,000",
+     "30",
+     "0.205",
+     "0.025",
+     "[0.195, 0.214]"
+    ],
+    [
+     "Merge sort",
+     "2,000",
+     "30",
+     "0.535",
+     "0.213",
+     "[0.455, 0.614]"
+    ],
+    [
+     "Merge sort",
+     "4,000",
+     "30",
+     "1.107",
+     "0.080",
+     "[1.078, 1.137]"
+    ],
+    [
+     "Quick sort",
+     "500",
+     "30",
+     "0.100",
+     "0.009",
+     "[0.097, 0.104]"
+    ],
+    [
+     "Quick sort",
+     "1,000",
+     "30",
+     "0.220",
+     "0.025",
+     "[0.210, 0.229]"
+    ],
+    [
+     "Quick sort",
+     "2,000",
+     "30",
+     "0.470",
+     "0.062",
+     "[0.447, 0.493]"
+    ],
+    [
+     "Quick sort",
+     "4,000",
+     "30",
+     "1.003",
+     "0.152",
+     "[0.947, 1.060]"
+    ]
+   ],
+   "note": "Run times are measured in this browser with performance.now(); see the environment below."
+  },
+  {
+   "type": "table",
+   "title": "Benchmark Environment",
+   "headers": [
+    "Setting",
+    "Value"
+   ],
+   "rows": [
+    [
+     "Date and time",
+     "Dec 2, 2026, 1:27 PM"
+    ],
+    [
+     "Task",
+     "Sorting"
+    ],
+    [
+     "Algorithms",
+     "Bubble sort, Insertion sort, Merge sort, Quick sort"
+    ],
+    [
+     "Input sizes",
+     "500, 1,000, 2,000, 4,000"
+    ],
+    [
+     "Timed runs per algorithm and size",
+     "30"
+    ],
+    [
+     "Warm-up runs (discarded)",
+     "5"
+    ],
+    [
+     "Input type",
+     "Random"
+    ],
+    [
+     "Same input for every algorithm in a trial",
+     "Yes"
+    ],
+    [
+     "Run order",
+     "Sizes and algorithms shuffled in every trial"
+    ],
+    [
+     "Random seed",
+     "42"
+    ],
+    [
+     "Minimum timing window",
+     "5 ms (fast runs are repeated in a loop, then divided)"
+    ],
+    [
+     "Browser",
+     "Microsoft Edge 158"
+    ],
+    [
+     "User agent",
+     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0"
+    ],
+    [
+     "Operating system",
+     "Windows 11"
+    ],
+    [
+     "Logical CPU cores",
+     "20"
+    ],
+    [
+     "Timer",
+     "performance.now() in a Web Worker"
+    ]
+   ],
+   "note": "Browsers cannot pause garbage collection, and they round performance.now() to protect privacy, so very short runs are repeated until each measurement lasts at least the minimum window."
+  }
+ ]
+}

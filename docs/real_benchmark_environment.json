@@ -1,0 +1,28 @@
+{
+ "date": "Dec 2, 2026, 1:27 PM",
+ "task": "Sorting",
+ "algorithms": [
+  "Bubble sort",
+  "Insertion sort",
+  "Merge sort",
+  "Quick sort"
+ ],
+ "sizes": [
+  500,
+  1000,
+  2000,
+  4000
+ ],
+ "repetitions": 30,
+ "warmups": 5,
+ "inputType": "Random",
+ "sameInput": true,
+ "order": "Sizes and algorithms shuffled in every trial",
+ "seed": 42,
+ "minWindowMs": 5,
+ "browser": "Microsoft Edge 158",
+ "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+ "platform": "Windows 11",
+ "cores": 20,
+ "timer": "performance.now() in a Web Worker"
+}

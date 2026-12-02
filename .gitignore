@@ -1,0 +1,7 @@
+# local helpers and caches
+_local_*.bat
+node_modules/
+libs/jstat.js
+libs/_download_log.txt
+docs/capture_log.txt
+tests/_*.txt

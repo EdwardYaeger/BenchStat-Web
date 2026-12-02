@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>BenchStat — statistics checks</title>
+  <style>
+    body { font-family: "Segoe UI", system-ui, Arial, sans-serif; margin: 0; background: #F4F2F8; color: #2E2A3A; }
+    .page { max-width: 1100px; margin: 0 auto; padding: 28px 24px 50px; }
+    h1 { color: #5D4E8C; margin: 0 0 4px; }
+    .sub { color: #6B6580; margin: 0 0 18px; font-size: 14px; }
+    .summary { background: #fff; border: 1px solid #E1DCEC; border-radius: 10px; padding: 14px 18px; margin-bottom: 16px; font-size: 15px; }
+    .summary b.ok { color: #3E8E5E; } .summary b.bad { color: #C0392B; }
+    table { border-collapse: collapse; width: 100%; background: #fff; border: 1px solid #E1DCEC; border-radius: 10px; overflow: hidden; font-size: 13px; }
+    th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid #EEEBF5; vertical-align: top; }
+    th { background: #FAF9FC; font-weight: 600; }
+    td.r { text-align: right; } .pass { color: #3E8E5E; font-weight: 700; } .fail { color: #C0392B; font-weight: 700; }
+    .detail { color: #C0392B; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>BenchStat statistics checks</h1>
+    <p class="sub">js/stats.js and js/data.js, run in this browser and compared with SciPy, statsmodels, hand calculations and exact identities
+      (reference values in tests/reference.js). <a href="../index.html">Back to BenchStat</a></p>
+    <div class="summary" id="summary">Running…</div>
+    <table><thead><tr><th>ID</th><th>Check</th><th>Independent reference</th><th class="r">Values</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+  <script src="../libs/jstat.min.js"></script>
+  <script src="../js/stats.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="reference.js"></script>
+  <script src="test_cases.js"></script>
+  <script>
+    setTimeout(function () {
+      var t0 = performance.now(), res = BSTests.runAll(window.BS, REFERENCE), tb = document.getElementById("rows"), values = 0, failed = 0;
+      res.forEach(function (r) {
+        values += r.count; if (!r.pass) failed++;
+        var tr = document.createElement("tr");
+        tr.innerHTML = "<td>" + r.id + "</td><td>" + r.name + (r.pass ? "" : "<div class='detail'></div>") + "</td><td>" + r.source + "</td><td class='r'>" + r.count +
+          "</td><td class='" + (r.pass ? "pass'>PASS" : "fail'>FAIL") + "</td>";
+        if (!r.pass) tr.querySelector(".detail").textContent = r.detail;
+        tb.appendChild(tr);
+      });
+      var m = REFERENCE.meta;
+      document.getElementById("summary").innerHTML = (failed ? "<b class='bad'>" + failed + " of " + res.length + " checks failed</b>" : "<b class='ok'>All " + res.length + " checks passed</b>") +
+        " (" + values + " values compared) in " + ((performance.now() - t0) / 1000).toFixed(1) + " s. Reference: SciPy " + m.scipy + ", statsmodels " + m.statsmodels + ", NumPy " + m.numpy + ".";
+      window.TEST_RESULTS = { checks: res.length, failed: failed, values: values };
+    }, 50);
+  </script>
+</body>
+</html>

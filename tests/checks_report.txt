@@ -1,0 +1,21 @@
+BenchStat Web requirement checks — 2026-12-02 05:20
+Node.js v22.23.4 on Linux 6.18.44-fc-v1098, Intel(R) Xeon(R) Processor @ 2.10GHz
+
+1. Two algorithms x 5,000 runs at one input size (10,000 rows)
+  Validation of 10,000 rows                                  0.008 s  PASS (limit 1 s)
+  Descriptives (tables)                                      0.038 s  PASS (limit 1 s)
+  Compare: Welch's t-test with speedup CI                    0.006 s  PASS (limit 1 s)
+  Compare: paired t-test with speedup CI                     0.021 s  PASS (limit 1 s)
+
+2. Four algorithms x 5 input sizes x 500 runs (10,000 rows)
+  Descriptives at n = 8,000                                  0.010 s  PASS (limit 1 s)
+  Compare: Welch's ANOVA + Games-Howell at n = 8,000         0.184 s  PASS (limit 1 s)
+  Growth: log-log regression on all 10,000 runs              0.006 s  PASS (limit 1 s)
+
+3. CSV separators (sample_sorting.csv saved three ways)
+  comma-separated                                            480 rows, roles {"group":0,"size":1,"trial":2,"measure":3}  PASS
+  semicolon-separated                                        480 rows, roles {"group":0,"size":1,"trial":2,"measure":3}  PASS
+  tab-separated                                              480 rows, roles {"group":0,"size":1,"trial":2,"measure":3}  PASS
+  decimal commas (12,5) are flagged, not misread             3 flagged  PASS
+
+Overall: ALL PASS

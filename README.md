@@ -6,7 +6,7 @@ whether the differences are statistically significant, reports how many times fa
 is, and estimates how run time grows with input size.
 
 It is plain HTML, CSS and JavaScript with the libraries stored in the repository, so it works
-**offline**: download the folder and open `index.html`. No installation, no server.
+**offline**: download the folder and open `index.html`. No installation and no server.
 
 Project for *Introduction to Statistical Methods* (Midterm and Final Project), BSIT 3 - DSBA,
 Southville International School and Colleges, A.Y. 2026–2027.

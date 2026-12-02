@@ -21,5 +21,8 @@ First release of BenchStat Web.
   excluding a run drops its partner from paired tests; deleting rows keeps other exclusions;
   semicolon and tab CSV files are read and decimal commas are flagged.
 - Custom report title applies to both the HTML and the Print / PDF report.
+- Histograms choose their number of bars with the Rice rule (about 2 × n^(1/3)), so small samples
+  get a few wide bars.
+- Project documentation (PDF and Word) in `docs/`.
 - Tests: 43 checks (608 values) against SciPy, statsmodels, hand calculations and exact
   identities, runnable in Node.js or in the browser; speed and CSV checks; screenshot tool.

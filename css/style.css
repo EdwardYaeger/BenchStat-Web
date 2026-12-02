@@ -185,3 +185,4 @@ table.apa tbody tr:hover td { background: #FAF9FC; }
   .check-panel { width: 240px; }
   .toolbar-hint { display: none; }
 }
+.greek { text-transform: none; letter-spacing: 0; font-size: 13px; }

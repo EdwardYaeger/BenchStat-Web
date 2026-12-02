@@ -17,6 +17,11 @@ Southville International School and Colleges, A.Y. 2026–2027.
 - **Offline:** click **Code → Download ZIP**, unzip, and double-click `index.html`
   (Microsoft Edge, Google Chrome or Firefox).
 
+## Documentation
+
+The project paper (Parts I to VII of the course outline) is in `docs/BenchStat_Web_Documentation.pdf`
+(Word version: `docs/BenchStat_Web_Documentation.docx`).
+
 ## The workbench
 
 | Tab / button | What it does |

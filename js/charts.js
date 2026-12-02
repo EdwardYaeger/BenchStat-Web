@@ -50,6 +50,14 @@
     return means.length > 1 && Math.max.apply(null, means) / Math.min.apply(null, means) > LOG_RATIO;
   }
 
+  // Rice rule: about 2 * n^(1/3) equal-width bins, so small samples get a few wide bars
+  function bins(v) {
+    var lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), k = Math.max(3, Math.ceil(2 * Math.cbrt(v.length)));
+    if (!(hi > lo)) return { start: lo - 0.5, end: hi + 0.5, size: 1 };
+    var size = (hi - lo) / k;
+    return { start: lo - size * 1e-6, end: hi + size * 1e-6, size: size * (1 + 2e-6) };
+  }
+
   function histogram(d) {
     var names = d.names, k = names.length, cols = k > 1 ? 2 : 1, rows = Math.ceil(k / cols), data = [];
     var layout = base("", { grid: { rows: rows, columns: cols, pattern: "independent", xgap: 0.12, ygap: 0.32 },
@@ -57,7 +65,7 @@
     names.forEach(function (n, i) {
       var ax = i === 0 ? "" : String(i + 1);
       data.push({ type: "histogram", x: d.values[n], name: n, xaxis: "x" + ax, yaxis: "y" + ax,
-                  marker: { color: COLORS[i % COLORS.length], line: { color: "#FFFFFF", width: 1 } }, opacity: 0.85, nbinsx: 14 });
+                  marker: { color: COLORS[i % COLORS.length], line: { color: "#FFFFFF", width: 1 } }, opacity: 0.85, xbins: bins(d.values[n]) });
       layout["xaxis" + ax] = axis("Run time (ms)", { title: { text: "Run time (ms)", font: { size: 11 } } });
       layout["yaxis" + ax] = axis("Runs", { title: { text: i % cols === 0 ? "Runs" : "", font: { size: 11 } } });
       layout.annotations.push({ text: "<b>" + n + "</b>", xref: "x" + ax + " domain", yref: "y" + ax + " domain", x: 0.5, y: 1.13,

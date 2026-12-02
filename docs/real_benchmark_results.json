@@ -14,30 +14,30 @@
     [
      "Bubble sort",
      "30",
-     "41.317",
-     "3.611",
-     "[39.968, 42.665]"
+     "41.573",
+     "3.949",
+     "[40.099, 43.048]"
     ],
     [
      "Insertion sort",
      "30",
-     "8.500",
-     "1.256",
-     "[8.031, 8.969]"
+     "8.323",
+     "0.691",
+     "[8.065, 8.581]"
     ],
     [
      "Merge sort",
      "30",
-     "1.107",
-     "0.080",
-     "[1.078, 1.137]"
+     "1.117",
+     "0.089",
+     "[1.084, 1.150]"
     ],
     [
      "Quick sort",
      "30",
-     "1.003",
-     "0.152",
-     "[0.947, 1.060]"
+     "0.986",
+     "0.105",
+     "[0.947, 1.025]"
     ]
    ],
    "note": ""
@@ -55,9 +55,9 @@
    "rows": [
     [
      "Algorithm",
-     "1,552.57",
+     "2,102.14",
      "3",
-     "54.60",
+     "57.91",
      "< .001"
     ]
    ],
@@ -78,57 +78,57 @@
    "rows": [
     [
      "Bubble sort − Insertion sort",
-     "32.817",
-     "0.494",
-     "66.48",
-     "35.91",
+     "33.250",
+     "0.518",
+     "64.25",
+     "30.78",
      "< .001",
-     "[30.936, 34.697]"
+     "[31.263, 35.237]"
     ],
     [
      "Bubble sort − Merge sort",
-     "40.209",
-     "0.466",
-     "86.22",
+     "40.456",
+     "0.510",
+     "79.34",
      "29.03",
      "< .001",
-     "[38.413, 42.006]"
+     "[38.492, 42.421]"
     ],
     [
      "Bubble sort − Quick sort",
-     "40.313",
-     "0.467",
-     "86.39",
-     "29.10",
+     "40.587",
+     "0.510",
+     "79.59",
+     "29.04",
      "< .001",
-     "[38.516, 42.111]"
+     "[38.622, 42.552]"
     ],
     [
      "Insertion sort − Merge sort",
-     "7.393",
-     "0.162",
-     "45.51",
-     "29.23",
+     "7.206",
+     "0.090",
+     "80.10",
+     "29.96",
      "< .001",
-     "[6.767, 8.018]"
+     "[6.860, 7.552]"
     ],
     [
      "Insertion sort − Quick sort",
-     "7.497",
-     "0.163",
-     "45.91",
-     "29.85",
+     "7.337",
+     "0.090",
+     "81.29",
+     "30.34",
      "< .001",
-     "[6.869, 8.125]"
+     "[6.990, 7.684]"
     ],
     [
      "Merge sort − Quick sort",
-     "0.104",
-     "0.022",
-     "4.70",
-     "43.92",
-     ".009",
-     "[0.021, 0.188]"
+     "0.131",
+     "0.018",
+     "7.35",
+     "56.41",
+     "< .001",
+     "[0.064, 0.197]"
     ]
    ],
    "note": "Games-Howell compares every pair without assuming equal variances; p-values are already adjusted for the number of pairs."
@@ -137,7 +137,7 @@
    "type": "message",
    "kind": "interp",
    "title": "Interpretation",
-   "text": "Mean run times differed significantly across the 4 algorithms at n = 4,000 (Welch's F(3, 54.60) = 1,552.57, p < .001). Games-Howell found significant differences in 6 of 6 pairs. Quick sort was fastest (1.003 ms) and Bubble sort was slowest (41.317 ms)."
+   "text": "Mean run times differed significantly across the 4 algorithms at n = 4,000 (Welch's F(3, 57.91) = 2,102.14, p < .001). Games-Howell found significant differences in 6 of 6 pairs. Quick sort was fastest (0.986 ms) and Bubble sort was slowest (41.573 ms)."
   }
  ],
  "mq": [
@@ -155,16 +155,16 @@
     [
      "Merge sort",
      "30",
-     "1.107",
-     "0.080",
-     "[1.078, 1.137]"
+     "1.117",
+     "0.089",
+     "[1.084, 1.150]"
     ],
     [
      "Quick sort",
      "30",
-     "1.003",
-     "0.152",
-     "[0.947, 1.060]"
+     "0.986",
+     "0.105",
+     "[0.947, 1.025]"
     ]
    ],
    "note": ""
@@ -184,12 +184,12 @@
    "rows": [
     [
      "Merge sort − Quick sort",
-     "4.86",
+     "5.92",
      "29",
      "< .001",
-     "0.104",
-     "[0.060, 0.148]",
-     "1.11× [1.07, 1.16]"
+     "0.131",
+     "[0.086, 0.176]",
+     "1.14× [1.09, 1.19]"
     ]
    ],
    "note": "Runs are paired by input size and trial (30 pairs). Speedup = geometric mean of A ÷ geometric mean of B, with its interval worked out on log run times; above 1 means B is faster."
@@ -198,7 +198,7 @@
    "type": "message",
    "kind": "interp",
    "title": "Interpretation",
-   "text": "Quick sort was significantly faster than Merge sort at n = 4,000 (t(29) = 4.86, p < .001), about 1.11× faster (95% CI 1.07× to 1.16×)."
+   "text": "Quick sort was significantly faster than Merge sort at n = 4,000 (t(29) = 5.92, p < .001), about 1.14× faster (95% CI 1.09× to 1.19×)."
   }
  ],
  "growth": [
@@ -225,36 +225,36 @@
      "Bubble sort",
      "120",
      "4",
-     "1.970",
-     "[1.944, 1.995]",
-     "0.995",
+     "1.971",
+     "[1.947, 1.995]",
+     "0.996",
      "118"
     ],
     [
      "Insertion sort",
      "120",
      "4",
-     "1.982",
-     "[1.950, 2.014]",
-     "0.992",
+     "1.976",
+     "[1.954, 1.997]",
+     "0.997",
      "118"
     ],
     [
      "Merge sort",
      "120",
      "4",
-     "1.301",
-     "[1.260, 1.342]",
-     "0.971",
+     "1.363",
+     "[1.325, 1.400]",
+     "0.977",
      "118"
     ],
     [
      "Quick sort",
      "120",
      "4",
-     "1.103",
-     "[1.076, 1.131]",
-     "0.982",
+     "1.102",
+     "[1.077, 1.126]",
+     "0.986",
      "118"
     ]
    ],
@@ -264,7 +264,7 @@
    "type": "message",
    "kind": "interp",
    "title": "Interpretation",
-   "text": "Bubble sort's run time grew about as n^1.97 (95% CI 1.94 to 2.00), so doubling the input multiplied its time by about 3.9. Insertion sort's run time grew about as n^1.98 (95% CI 1.95 to 2.01), so doubling the input multiplied its time by about 3.9. Merge sort's run time grew about as n^1.30 (95% CI 1.26 to 1.34), so doubling the input multiplied its time by about 2.5. Quick sort's run time grew about as n^1.10 (95% CI 1.08 to 1.13), so doubling the input multiplied its time by about 2.1."
+   "text": "Bubble sort's run time grew about as n^1.97 (95% CI 1.95 to 2.00), so doubling the input multiplied its time by about 3.9. Insertion sort's run time grew about as n^1.98 (95% CI 1.95 to 2.00), so doubling the input multiplied its time by about 3.9. Merge sort's run time grew about as n^1.36 (95% CI 1.32 to 1.40), so doubling the input multiplied its time by about 2.6. Quick sort's run time grew about as n^1.10 (95% CI 1.08 to 1.13), so doubling the input multiplied its time by about 2.1."
   }
  ],
  "summary": [
@@ -284,129 +284,129 @@
      "Bubble sort",
      "500",
      "30",
-     "0.685",
-     "0.064",
-     "[0.661, 0.709]"
+     "0.676",
+     "0.054",
+     "[0.656, 0.697]"
     ],
     [
      "Bubble sort",
      "1,000",
      "30",
-     "2.483",
-     "0.248",
-     "[2.390, 2.576]"
+     "2.501",
+     "0.230",
+     "[2.415, 2.587]"
     ],
     [
      "Bubble sort",
      "2,000",
      "30",
-     "9.620",
-     "1.255",
-     "[9.152, 10.088]"
+     "9.280",
+     "0.910",
+     "[8.940, 9.620]"
     ],
     [
      "Bubble sort",
      "4,000",
      "30",
-     "41.317",
-     "3.611",
-     "[39.968, 42.665]"
+     "41.573",
+     "3.949",
+     "[40.099, 43.048]"
     ],
     [
      "Insertion sort",
      "500",
      "30",
-     "0.139",
-     "0.024",
-     "[0.130, 0.147]"
+     "0.137",
+     "0.015",
+     "[0.132, 0.143]"
     ],
     [
      "Insertion sort",
      "1,000",
      "30",
-     "0.536",
-     "0.071",
-     "[0.509, 0.562]"
+     "0.526",
+     "0.045",
+     "[0.509, 0.542]"
     ],
     [
      "Insertion sort",
      "2,000",
      "30",
-     "2.137",
-     "0.335",
-     "[2.012, 2.262]"
+     "2.086",
+     "0.211",
+     "[2.007, 2.164]"
     ],
     [
      "Insertion sort",
      "4,000",
      "30",
-     "8.500",
-     "1.256",
-     "[8.031, 8.969]"
+     "8.323",
+     "0.691",
+     "[8.065, 8.581]"
     ],
     [
      "Merge sort",
      "500",
      "30",
-     "0.075",
-     "0.012",
-     "[0.071, 0.080]"
+     "0.067",
+     "0.010",
+     "[0.063, 0.071]"
     ],
     [
      "Merge sort",
      "1,000",
      "30",
-     "0.205",
-     "0.025",
-     "[0.195, 0.214]"
+     "0.195",
+     "0.023",
+     "[0.186, 0.203]"
     ],
     [
      "Merge sort",
      "2,000",
      "30",
-     "0.535",
-     "0.213",
-     "[0.455, 0.614]"
+     "0.523",
+     "0.146",
+     "[0.469, 0.578]"
     ],
     [
      "Merge sort",
      "4,000",
      "30",
-     "1.107",
-     "0.080",
-     "[1.078, 1.137]"
+     "1.117",
+     "0.089",
+     "[1.084, 1.150]"
     ],
     [
      "Quick sort",
      "500",
      "30",
      "0.100",
-     "0.009",
-     "[0.097, 0.104]"
+     "0.012",
+     "[0.096, 0.104]"
     ],
     [
      "Quick sort",
      "1,000",
      "30",
-     "0.220",
-     "0.025",
-     "[0.210, 0.229]"
+     "0.216",
+     "0.022",
+     "[0.208, 0.224]"
     ],
     [
      "Quick sort",
      "2,000",
      "30",
-     "0.470",
-     "0.062",
-     "[0.447, 0.493]"
+     "0.467",
+     "0.047",
+     "[0.449, 0.484]"
     ],
     [
      "Quick sort",
      "4,000",
      "30",
-     "1.003",
-     "0.152",
-     "[0.947, 1.060]"
+     "0.986",
+     "0.105",
+     "[0.947, 1.025]"
     ]
    ],
    "note": "Run times are measured in this browser with performance.now(); see the environment below."
@@ -421,7 +421,7 @@
    "rows": [
     [
      "Date and time",
-     "Dec 2, 2026, 1:27 PM"
+     "Dec 2, 2026, 1:55 PM"
     ],
     [
      "Task",

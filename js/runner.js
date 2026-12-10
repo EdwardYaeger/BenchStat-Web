@@ -5,10 +5,66 @@
 (function (root) {
   "use strict";
 
+  // all: every built-in algorithm, in chip order; defaults: the ones switched on at start
+  // (the original four sorts and two searches, so default runs match the documented ones).
   var PRESETS = {
-    sorting: { algorithms: ["Bubble sort", "Insertion sort", "Merge sort", "Quick sort"], sizes: [500, 1000, 2000, 4000] },
-    searching: { algorithms: ["Linear search", "Binary search"], sizes: [10000, 20000, 40000, 80000, 160000] }
+    sorting: { algorithms: ["Bubble sort", "Insertion sort", "Selection sort", "Shell sort", "Merge sort", "Quick sort", "Heap sort", "Radix sort", "Built-in sort"],
+               defaults: ["Bubble sort", "Insertion sort", "Merge sort", "Quick sort"], sizes: [500, 1000, 2000, 4000] },
+    searching: { algorithms: ["Linear search", "Jump search", "Binary search", "Exponential search", "Interpolation search"],
+                 defaults: ["Linear search", "Binary search"], sizes: [10000, 20000, 40000, 80000, 160000] }
   };
+  // Expected growth of each algorithm. f gives the work for input size n; inputType overrides the
+  // random case where the input order changes the complexity. "slow" marks the O(n²) sorts.
+  var LOG = Math.log;
+  var CLASSES = {
+    "1": { label: "O(1)", f: function () { return 1; } },
+    "loglog": { label: "O(log log n)", f: function (n) { return LOG(LOG(n)); } },
+    "log": { label: "O(log n)", f: function (n) { return LOG(n); } },
+    "sqrt": { label: "O(√n)", f: function (n) { return Math.sqrt(n); } },
+    "n": { label: "O(n)", f: function (n) { return n; } },
+    "nlogn": { label: "O(n log n)", f: function (n) { return n * LOG(n); } },
+    "n4/3": { label: "about O(n^1.3)", f: function (n) { return Math.pow(n, 4 / 3); } },
+    "n2": { label: "O(n²)", f: function (n) { return n * n; } }
+  };
+  var THEORY = {
+    "Bubble sort": { random: "n2", sorted: "n", reversed: "n2", slow: true, note: "Swaps neighbours until a pass makes no swap" },
+    "Insertion sort": { random: "n2", sorted: "n", reversed: "n2", slow: true, note: "Slides each item back into the sorted part" },
+    "Selection sort": { random: "n2", slow: true, note: "Picks the smallest remaining item each pass, whatever the input order" },
+    "Shell sort": { random: "n4/3", sorted: "nlogn", note: "Insertion sort over shrinking gaps (Ciura's sequence)" },
+    "Merge sort": { random: "nlogn", note: "Splits in halves and merges; needs extra memory" },
+    "Quick sort": { random: "nlogn", note: "Partitions around a random pivot" },
+    "Heap sort": { random: "nlogn", note: "Builds a max-heap, then removes the largest item repeatedly" },
+    "Radix sort": { random: "n", note: "Four passes over the bytes of each number; no comparisons" },
+    "Built-in sort": { random: "nlogn", sorted: "n", reversed: "n", note: "The browser's Array.prototype.sort (TimSort in Chrome, Edge and Firefox)" },
+    "Linear search": { random: "n", note: "Checks items one by one" },
+    "Jump search": { random: "sqrt", note: "Jumps √n items at a time, then scans back" },
+    "Binary search": { random: "log", note: "Halves the search range each step" },
+    "Exponential search": { random: "log", note: "Doubles a bound, then binary-searches inside it" },
+    "Interpolation search": { random: "loglog", note: "Guesses the position from the value; fast on evenly spread data" }
+  };
+  function theoryFor(name, inputType) {
+    var t = THEORY[name];
+    if (!t) return null;
+    var key = t[inputType] || t.random;
+    return { key: key, label: CLASSES[key].label, f: CLASSES[key].f, note: t.note, slow: !!t.slow };
+  }
+  // The slope k that a perfect f(n) would give on a log-log fit over these sizes.
+  function expectedK(f, sizes) {
+    if (!sizes || sizes.length < 2) return null;
+    var xs = sizes.map(LOG), ys = sizes.map(function (n) { return LOG(f(n)); });
+    var mx = xs.reduce(function (a, b) { return a + b; }, 0) / xs.length, my = ys.reduce(function (a, b) { return a + b; }, 0) / ys.length, sxy = 0, sxx = 0;
+    for (var i = 0; i < xs.length; i++) { sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) * (xs[i] - mx); }
+    return sxy / sxx;
+  }
+  // The listed class whose expected k over these sizes is closest to a measured k.
+  function closestClass(k, sizes, keys) {
+    var best = null, bd = Infinity;
+    (keys || ["1", "log", "sqrt", "n", "nlogn", "n4/3", "n2"]).forEach(function (c) {
+      var d = Math.abs(expectedK(CLASSES[c].f, sizes) - k);
+      if (d < bd) { bd = d; best = CLASSES[c].label; }
+    });
+    return best;
+  }
   var DEFAULTS = { repetitions: 30, warmups: 5, sameInput: true, inputType: "random", minWindowMs: 5, seed: 42 };
 
   function browserName(ua) {
@@ -50,6 +106,7 @@
       task: cfg.task === "searching" ? "Searching" : "Sorting",
       algorithms: cfg.algorithms.slice(), sizes: cfg.sizes.slice(), repetitions: cfg.repetitions, warmups: cfg.warmups,
       inputType: cfg.task === "searching" ? "Sorted arrays, random target" : ({ random: "Random", sorted: "Sorted", reversed: "Reversed" }[cfg.inputType] || cfg.inputType),
+      inputTypeKey: cfg.task === "searching" ? "random" : cfg.inputType,
       sameInput: cfg.sameInput, order: "Sizes and algorithms shuffled in every trial", seed: cfg.seed, minWindowMs: cfg.minWindowMs,
       browser: browserName(ua), userAgent: ua, platform: osName(ua, platform),
       cores: nav.hardwareConcurrency || "Unknown", timer: "performance.now() in a Web Worker"
@@ -88,7 +145,8 @@
     return ds;
   }
 
-  var api = { start: start, environment: environment, detectPlatform: detectPlatform, toDataset: toDataset, PRESETS: PRESETS, DEFAULTS: DEFAULTS, browserName: browserName };
+  var api = { start: start, environment: environment, detectPlatform: detectPlatform, toDataset: toDataset, PRESETS: PRESETS, DEFAULTS: DEFAULTS,
+              browserName: browserName, theoryFor: theoryFor, expectedK: expectedK, closestClass: closestClass, THEORY: THEORY };
   root.BS = root.BS || {};
   root.BS.runner = api;
   if (typeof module === "object" && module.exports) module.exports = api;

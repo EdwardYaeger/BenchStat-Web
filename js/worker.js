@@ -73,11 +73,94 @@
       while (lo <= hi) { var mid = (lo + hi) >> 1; if (a[mid] === target) return mid; if (a[mid] < target) lo = mid + 1; else hi = mid - 1; }
       return -1;
     }
+    function selectionSort(a) {
+      for (var i = 0; i < a.length - 1; i++) {
+        var m = i;
+        for (var j = i + 1; j < a.length; j++) if (a[j] < a[m]) m = j;
+        if (m !== i) { var t = a[i]; a[i] = a[m]; a[m] = t; }
+      }
+      return a;
+    }
+    var CIURA = [1, 4, 10, 23, 57, 132, 301, 701];
+    function shellSort(a) {                   // Ciura's gaps, extended by × 2.25
+      var n = a.length, gaps = CIURA.slice();
+      while (gaps[gaps.length - 1] * 2.25 < n) gaps.push(Math.floor(gaps[gaps.length - 1] * 2.25));
+      for (var g = gaps.length - 1; g >= 0; g--) {
+        var gap = gaps[g];
+        if (gap >= n) continue;
+        for (var i = gap; i < n; i++) {
+          var v = a[i], j = i;
+          while (j >= gap && a[j - gap] > v) { a[j] = a[j - gap]; j -= gap; }
+          a[j] = v;
+        }
+      }
+      return a;
+    }
+    function heapSort(a) {
+      var n = a.length, t;
+      function sift(i, size) {
+        for (;;) {
+          var l = 2 * i + 1, r = l + 1, m = i;
+          if (l < size && a[l] > a[m]) m = l;
+          if (r < size && a[r] > a[m]) m = r;
+          if (m === i) return;
+          t = a[i]; a[i] = a[m]; a[m] = t; i = m;
+        }
+      }
+      for (var i = (n >> 1) - 1; i >= 0; i--) sift(i, n);
+      for (var end = n - 1; end > 0; end--) { t = a[0]; a[0] = a[end]; a[end] = t; sift(0, end); }
+      return a;
+    }
+    function radixSort(a) {                   // LSD, base 256, for non-negative whole numbers below 2^32
+      var n = a.length, buf = new Array(n), src = a, dst = buf, count = new Int32Array(256);
+      for (var shift = 0; shift < 32; shift += 8) {
+        count.fill(0);
+        var i;
+        for (i = 0; i < n; i++) count[(src[i] >>> shift) & 255]++;
+        for (i = 1; i < 256; i++) count[i] += count[i - 1];
+        for (i = n - 1; i >= 0; i--) dst[--count[(src[i] >>> shift) & 255]] = src[i];
+        var t = src; src = dst; dst = t;
+      }
+      return a;                               // four passes, so the result is back in a
+    }
+    function builtinSort(a) { return a.sort(function (x, y) { return x - y; }); }
+    function jumpSearch(a, target) {
+      var n = a.length, step = Math.floor(Math.sqrt(n)) || 1, prev = 0, next = step;
+      while (next < n && a[next - 1] < target) { prev = next; next += step; }
+      for (var i = prev; i < Math.min(next, n); i++) if (a[i] === target) return i;
+      return -1;
+    }
+    function interpolationSearch(a, target) {
+      var lo = 0, hi = a.length - 1;
+      while (lo <= hi && target >= a[lo] && target <= a[hi]) {
+        if (a[hi] === a[lo]) return a[lo] === target ? lo : -1;
+        var pos = lo + Math.floor((target - a[lo]) * (hi - lo) / (a[hi] - a[lo]));
+        if (a[pos] === target) return pos;
+        if (a[pos] < target) lo = pos + 1; else hi = pos - 1;
+      }
+      return -1;
+    }
+    function exponentialSearch(a, target) {
+      var n = a.length;
+      if (!n) return -1;
+      if (a[0] === target) return 0;
+      var b = 1;
+      while (b < n && a[b] <= target) b *= 2;
+      var lo = b >> 1, hi = Math.min(b, n - 1);
+      while (lo <= hi) { var mid = (lo + hi) >> 1; if (a[mid] === target) return mid; if (a[mid] < target) lo = mid + 1; else hi = mid - 1; }
+      return -1;
+    }
     var ALGS = {
       "Bubble sort": { run: bubbleSort, sorts: true }, "Insertion sort": { run: insertionSort, sorts: true },
+      "Selection sort": { run: selectionSort, sorts: true }, "Shell sort": { run: shellSort, sorts: true },
       "Merge sort": { run: mergeSort, sorts: true }, "Quick sort": { run: quickSort, sorts: true },
-      "Linear search": { run: linearSearch, sorts: false }, "Binary search": { run: binarySearch, sorts: false }
+      "Heap sort": { run: heapSort, sorts: true }, "Radix sort": { run: radixSort, sorts: true },
+      "Built-in sort": { run: builtinSort, sorts: true },
+      "Linear search": { run: linearSearch, sorts: false }, "Jump search": { run: jumpSearch, sorts: false },
+      "Binary search": { run: binarySearch, sorts: false }, "Exponential search": { run: exponentialSearch, sorts: false },
+      "Interpolation search": { run: interpolationSearch, sorts: false }
     };
+    if (typeof self === "undefined" || !self.postMessage) return ALGS;   // lets the tests reach the algorithms
 
     // ---------------------------------------------------------------- helpers
     function rng(seed) {                      // Mulberry32

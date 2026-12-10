@@ -8,8 +8,8 @@
   "use strict";
   var S = root.BS && root.BS.stats ? root.BS.stats : (typeof require === "function" ? require("./stats.js") : null);
 
-  var COLORS = ["#5D4E8C", "#3E8E7E", "#C47A3A", "#B0577F", "#4C78A8", "#8A8F3C", "#7A6BB0", "#A05A4A"];
-  var FONT = { family: "Inter, 'Segoe UI', Roboto, Arial, sans-serif", size: 12, color: "#2E2A3A" };
+  var COLORS = ["#5D4E8C", "#3E8E7E", "#C47A3A", "#B0577F", "#4C78A8", "#8A8F3C", "#2F4858", "#A05A4A", "#6FA8C9", "#C9A227"];   // 10, one per built-in sort or search
+  var FONT = { family: "'Segoe UI', system-ui, Roboto, Arial, sans-serif", size: 12, color: "#2E2A3A" };
   var LOG_RATIO = 20;
 
   function base(title, extra) {

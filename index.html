@@ -11,7 +11,7 @@
 <body>
   <header class="topbar">
     <div class="brand" title="BenchStat">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#5D4E8C"/><path d="M8 23V14M14 23V9M20 23v-6M26 23V12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#5D4E8C"/><g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M8 23V14"/><path d="M14 23V9"/><path d="M20 23v-6"/><path d="M26 23V12"/></g></svg>
       <span>BenchStat</span>
     </div>
     <nav class="tabs" role="tablist">
@@ -39,7 +39,7 @@
         </div>
       </div>
       <button class="tool" id="exportBtn">Export</button>
-      <button class="tool icon" id="settingsBtn" title="Settings and about" aria-label="Settings">⚙</button>
+      <button class="tool icon" id="settingsBtn" title="Settings and about" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path fill="currentColor" fill-rule="evenodd" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7z" transform="translate(-1 0)"/></svg></button>
     </div>
   </header>
 
@@ -143,6 +143,7 @@
         <select id="setConf"><option value="0.90">90%</option><option value="0.95">95%</option><option value="0.99">99%</option></select></label>
       <label class="field"><span>Decimal places</span>
         <select id="setDec"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <p class="hint warn-text" id="settingsMismatch" role="status" hidden></p>
       <p class="hint">Changes apply at once to every tab and to exported reports.</p>
       <div class="about">
         <h3>About BenchStat</h3>

@@ -231,6 +231,8 @@
     blocks.push(table("Log-Log Regression — every timed run", ["Algorithm", "Runs", "Input sizes", "Growth exponent k", cl + " CI of k", "R²", "df"], rows,
       "ln T = ln a + k ln n, fitted to every timed run (df = runs − 2). k ≈ 1 means time grows in proportion to n; k ≈ 2 means quadrupling when n doubles. " +
       "k is measured on one machine over this range of sizes; it estimates, but does not prove, an algorithm's complexity."));
+    var th = theoryTable(ds, names, envType(ds.meta && ds.meta.benchmarkEnvironment), st);
+    if (th) blocks.push(th);
     blocks.push(message("interp", "Interpretation", sentences.join(" ")));
     if (opts.chart !== false) blocks.push(chart("loglog", "Log-log plot with fitted power curves", { series: series }));
     return blocks;
@@ -254,8 +256,32 @@
     blocks.push(chart("runner", "Mean run time by input size (" + cl + " CI)", { series: series }));
     blocks.push(table("Benchmark Summary", ["Algorithm", "Input size", "Runs", "Mean (ms)", "SD", cl + " CI of the mean"], rows,
       "Run times are measured in this browser with performance.now(); see the environment below."));
+    var th = theoryTable(ds, names, envType(env), st);
+    if (th) blocks.push(th);
     if (env) blocks.push(environmentTable(env));
     return blocks;
+  }
+  function envType(env) { return env ? (env.inputTypeKey || String(env.inputType || "").toLowerCase()) : "random"; }
+  // Measured growth next to textbook complexity, for the built-in algorithms (needs 3+ sizes).
+  function theoryTable(ds, names, inputType, st) {
+    var R = root.BS && root.BS.runner, sizes = ds.sizes();
+    if (!R || !R.theoryFor || ds.roles.size === null || sizes.length < 3) return null;
+    var d = st.decimals, cl = pct(st.confidence), recs = ds.records(null), rows = [];
+    names.forEach(function (n) {
+      var t = R.theoryFor(n, inputType || "random");
+      if (!t) return;
+      var r = recs.filter(function (x) { return x.group === n; });
+      if (r.length < 3) return;
+      var fit = S.logLog(r.map(function (x) { return x.size; }), r.map(function (x) { return x.time; }), st.confidence);
+      var ek = R.expectedK(t.f, sizes), inside = ek >= fit.low && ek <= fit.high;
+      rows.push([n, t.label, fmt(ek, 2), fmt(fit.k, d) + " [" + fmt(fit.low, d) + ", " + fmt(fit.high, d) + "]",
+                 R.closestClass(fit.k, sizes, ["1", "loglog", "log", "sqrt", "n", "nlogn", "n4/3", "n2"]), inside ? "Yes" : "No"]);
+    });
+    if (!rows.length) return null;
+    return table("Measured Growth vs Theory", ["Algorithm", "Textbook complexity", "Expected k", "Measured k [" + cl + " CI]", "Closest class", "Expected k inside CI"], rows,
+      "Expected k is the log-log slope a perfect textbook curve would give over these input sizes" + (inputType && inputType !== "random" ? " (" + inputType + " input)" : " (random input)") +
+      ". Measured k comes from every timed run. Caches, memory allocation and the browser's compiler often push measured k away from theory, " +
+      "especially for very fast searches, so read “No” as a difference worth explaining, not as an error.");
   }
   var ENV_LABELS = [["date", "Date and time"], ["task", "Task"], ["algorithms", "Algorithms"], ["sizes", "Input sizes"],
     ["repetitions", "Timed runs per algorithm and size"], ["warmups", "Warm-up runs (discarded)"], ["inputType", "Input type"],
@@ -277,7 +303,7 @@
   }
 
   var api = { descriptives: descriptives, compare: compare, growth: growth, runnerSummary: runnerSummary,
-              environmentTable: environmentTable, fmt: fmt, fmtInt: fmtInt, pText: pText, DEFAULTS: DEFAULTS, MIN_RUNS: MIN_RUNS };
+              environmentTable: environmentTable, theoryTable: theoryTable, fmt: fmt, fmtInt: fmtInt, pText: pText, DEFAULTS: DEFAULTS, MIN_RUNS: MIN_RUNS };
   root.BS = root.BS || {};
   root.BS.analyses = api;
   if (typeof module === "object" && module.exports) module.exports = api;

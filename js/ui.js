@@ -33,7 +33,7 @@
       descriptives: { size: null, algorithms: null, histogram: true, boxplot: true },
       compare: { size: null, algorithms: null, paired: false, chart: "bar" },
       growth: { algorithms: null, chart: true },
-      benchmark: { task: "sorting", algorithms: R.PRESETS.sorting.algorithms.slice(), inputType: "random",
+      benchmark: { task: "sorting", algorithms: R.PRESETS.sorting.defaults.slice(), inputType: "random",
                    sizes: R.PRESETS.sorting.sizes.join(", "), repetitions: 30, warmups: 5, sameInput: true, seed: 42 }
     };
   }
@@ -380,35 +380,41 @@
     var running = b.running;
     pane.appendChild(group("Task", [h("div", { class: "seg" }, ["sorting", "searching"].map(function (t) {
       return h("button", { class: o.task === t ? "on" : "", text: t === "sorting" ? "Sorting" : "Searching", disabled: running, onclick: function () {
-        o.task = t; o.algorithms = R.PRESETS[t].algorithms.slice(); o.sizes = R.PRESETS[t].sizes.join(", "); renderBenchmark(); } });
+        o.task = t; o.algorithms = R.PRESETS[t].defaults.slice(); o.sizes = R.PRESETS[t].sizes.join(", "); renderBenchmark(); } });
     }))]));
+    var setAlgs = function (list) { if (!running) { o.algorithms = list.slice(); renderBenchmark(); } };
     pane.appendChild(group("Algorithms", [h("div", { class: "chips" }, R.PRESETS[o.task].algorithms.map(function (a) {
-      var on = o.algorithms.indexOf(a) >= 0;
-      return h("button", { class: "chip" + (on ? " on" : ""), text: a, disabled: running, onclick: function () {
+      var on = o.algorithms.indexOf(a) >= 0, th = R.theoryFor(a, o.task === "sorting" ? o.inputType : "random");
+      return h("button", { class: "chip" + (on ? " on" : ""), disabled: running, title: th.note + " (" + th.label + ")", "aria-pressed": on ? "true" : "false", onclick: function () {
         if (on) o.algorithms = o.algorithms.filter(function (x) { return x !== a; }); else o.algorithms.push(a);
         o.algorithms.sort(function (x, y) { return R.PRESETS[o.task].algorithms.indexOf(x) - R.PRESETS[o.task].algorithms.indexOf(y); });
-        renderBenchmark(); } });
-    }))]));
+        renderBenchmark(); } }, [h("span", { text: a }), h("small", { text: th.label })]);
+    })), h("div", { class: "mini-links" }, [
+      h("a", { text: "Select all", onclick: function () { setAlgs(R.PRESETS[o.task].algorithms); } }),
+      h("a", { text: "Defaults", onclick: function () { setAlgs(R.PRESETS[o.task].defaults); } }),
+      h("a", { text: "Clear", onclick: function () { setAlgs([]); } })])]));
     pane.appendChild(group("Input type", [h("div", { class: "seg" }, [["random", "Random"], ["sorted", "Sorted"], ["reversed", "Reversed"]].map(function (p) {
       return h("button", { class: o.inputType === p[0] && o.task === "sorting" ? "on" : "", text: p[1], disabled: running || o.task === "searching",
         onclick: function () { o.inputType = p[0]; renderBenchmark(); } });
-    })), o.task === "searching" ? h("div", { class: "small", style: "margin-top:6px", text: "Searching uses sorted arrays (binary search needs them) and a random target that both searches look for." }) : null]));
+    })), o.task === "searching" ? h("div", { class: "small", style: "margin-top:6px", text: "Searching uses sorted arrays (most searches need them) and one random target per trial that every search looks for." }) : null]));
     var num = function (label, prop, min, max) {
       return h("label", { class: "opt-row", style: "justify-content:space-between" }, [h("span", { text: label }),
         h("input", { type: "number", min: min, max: max, value: o[prop], disabled: running, style: "width:90px", onchange: function () {
-          var v = Math.round(+this.value); if (!(v >= min)) v = min; if (v > max) v = max; o[prop] = v; this.value = v; } })]);
+          var v = Math.round(+this.value); if (!(v >= min)) v = min; if (v > max) v = max; o[prop] = v; this.value = v; renderBenchmark(); } })]);
     };
     pane.appendChild(group("Settings", [
       h("label", { class: "small", text: "Input sizes (comma-separated)" }),
-      h("input", { type: "text", value: o.sizes, disabled: running, onchange: function () { o.sizes = this.value; } }),
+      h("input", { type: "text", value: o.sizes, disabled: running, onchange: function () { o.sizes = this.value; renderBenchmark(); } }),
       h("div", { style: "height:8px" }),
       num("Timed runs per size", "repetitions", 3, 500), num("Warm-up runs (discarded)", "warmups", 0, 100), num("Random seed", "seed", 0, 2147483647),
       toggle("Same input for every algorithm in a trial", o, "sameInput")]));
+    var nRuns = parseSizes(o.sizes).length * o.algorithms.length * o.repetitions;
     var bar = h("div", { class: "progress" }, [h("div", { id: "runBar" })]);
     pane.appendChild(group("Run", [h("div", { class: "run-buttons" }, [
       h("button", { class: "btn primary", text: running ? "Running…" : "Run benchmark", disabled: running || o.algorithms.length < 1, onclick: startBenchmark }),
       h("button", { class: "btn danger", text: "Stop", disabled: !running, onclick: stopBenchmark })]), bar,
-      h("div", { class: "run-status", id: "runStatus", text: b.status || (b.done ? "Finished." : "Ready.") })]));
+      h("div", { class: "run-status", id: "runStatus", "aria-live": "polite", text: b.status || (b.done ? "Finished." : "Ready: " + A.fmtInt(nRuns) + " timed runs (" +
+        parseSizes(o.sizes).length + " sizes × " + o.algorithms.length + " algorithms × " + o.repetitions + " runs).") })]));
     if (b.ds && !running) pane.appendChild(group("Use the results", [
       h("button", { class: "btn primary block", text: "Replace the data in Data View", onclick: function () { useBenchmark(false); } }), h("div", { style: "height:6px" }),
       h("button", { class: "btn block", text: "Add to the data in Data View", onclick: function () { useBenchmark(true); } })]));
@@ -442,20 +448,25 @@
     var cfg = Object.assign({ task: o.task, algorithms: o.algorithms.slice(), sizes: parseSizes(o.sizes), repetitions: o.repetitions, warmups: o.warmups,
                               sameInput: o.sameInput, inputType: o.inputType, seed: o.seed }, cfgOverride && cfgOverride.sizes ? cfgOverride : {});
     if (!cfg.sizes.length) { toast("Enter at least one input size."); return; }
-    if (o.task === "sorting" && Math.max.apply(null, cfg.sizes) > 20000 && cfg.algorithms.some(function (a) { return /Bubble|Insertion/.test(a); }) &&
-        !confirm("Bubble and insertion sort get very slow above n = 20,000. Run anyway?")) return;
+    if (o.task === "sorting" && Math.max.apply(null, cfg.sizes) > 20000 && cfg.algorithms.some(function (a) { var t = R.theoryFor(a, cfg.inputType); return t && t.slow; }) &&
+        !confirm("Bubble, insertion and selection sort get very slow above n = 20,000. Run anyway?")) return;
     b.running = true; b.done = false; b.rows = []; b.progress = 0; b.status = "Warming up…";
-    var lastDraw = 0;
+    var lastDraw = 0, tStart = 0;
+    document.body.classList.add("bench-running");
     b.handle = R.start(cfg, {
       onStatus: function (t) { b.status = t; var el = $("#runStatus"); if (el) el.textContent = t; },
       onRow: function (row, done, total) {
-        b.progress = done / total; b.status = "Timed " + done + " of " + total + " runs (n = " + A.fmtInt(row.size) + ", " + row.algorithm + ")";
+        if (!tStart) tStart = performance.now();
+        b.progress = done / total;
+        var left = done > 3 ? (performance.now() - tStart) / (done - 1) * (total - done) / 1000 : null;
+        b.status = "Timed " + A.fmtInt(done) + " of " + A.fmtInt(total) + " runs (n = " + A.fmtInt(row.size) + ", " + row.algorithm + ")" +
+          (left === null ? "" : left < 60 ? ", about " + Math.max(1, Math.round(left)) + " s left" : ", about " + Math.round(left / 60) + " min left");
         var el = $("#runBar"); if (el) el.style.width = (100 * b.progress) + "%";
         var st = $("#runStatus"); if (st) st.textContent = b.status;
         if (performance.now() - lastDraw > 700) { lastDraw = performance.now(); b.ds = R.toDataset(b.rows, b.env); b.ds.validate(); if (state.tab === "benchmark") renderBenchResults(); }
       },
-      onDone: function (rows) { b.running = false; b.done = true; b.status = "Finished: " + rows.length + " timed runs."; b.ds = R.toDataset(rows, b.env); b.ds.validate(); renderBenchmark(); toast("Benchmark finished."); },
-      onError: function (msg) { b.running = false; b.status = "Stopped: " + msg; renderBenchmark(); }
+      onDone: function (rows) { document.body.classList.remove("bench-running"); b.running = false; b.done = true; b.status = "Finished: " + rows.length + " timed runs."; b.ds = R.toDataset(rows, b.env); b.ds.validate(); renderBenchmark(); toast("Benchmark finished."); },
+      onError: function (msg) { document.body.classList.remove("bench-running"); b.running = false; b.status = "Stopped: " + msg; renderBenchmark(); }
     });
     b.rows = b.handle.rows; b.env = b.handle.environment;
     renderBenchmark();
@@ -463,6 +474,7 @@
   function stopBenchmark() {
     var b = state.bench;
     if (b.handle) b.handle.stop();
+    document.body.classList.remove("bench-running");
     b.running = false; b.done = false; b.status = "Stopped after " + b.rows.length + " runs.";
     b.ds = b.rows.length ? R.toDataset(b.rows, b.env) : null;
     renderBenchmark();
@@ -590,10 +602,17 @@
   function closeMenus() { $$(".menu").forEach(function (m) { m.hidden = true; }); }
   function syncSettingsForm() {
     $("#setAlpha").value = state.settings.alpha.toFixed(2); $("#setConf").value = state.settings.confidence.toFixed(2); $("#setDec").value = String(state.settings.decimals);
+    checkSettingsMatch();
+  }
+  // α and the confidence level should agree (confidence = 1 − α), or a test and its interval can disagree.
+  function checkSettingsMatch() {
+    var a = +$("#setAlpha").value, c = +$("#setConf").value, el = $("#settingsMismatch");
+    el.hidden = Math.abs(1 - a - c) < 1e-9;
+    el.textContent = "α = " + a.toFixed(2) + " goes with a " + Math.round((1 - a) * 100) + "% confidence level. With these settings, a test can call a result significant while its interval still includes zero difference.";
   }
   function applySettings() {
     state.settings = { alpha: +$("#setAlpha").value, confidence: +$("#setConf").value, decimals: +$("#setDec").value };
-    saveSettings(); renderStatus(); renderActive();
+    checkSettingsMatch(); saveSettings(); renderStatus(); renderActive();
   }
   function act(name) {
     closeMenus();
